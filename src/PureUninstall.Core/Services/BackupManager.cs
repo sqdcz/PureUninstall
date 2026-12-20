@@ -39,6 +39,11 @@ public static class BackupManager
         var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
         var safeName = MakeFileSystemSafe(app.DisplayName);
         var id = $"{stamp}_{safeName}";
+        // A second uninstall of the same app within one second must never
+        // overwrite an earlier backup.
+        var suffix = 1;
+        while (Directory.Exists(Path.Combine(BackupRoot, id)))
+            id = $"{stamp}_{safeName}_{suffix++}";
         var dir = Path.Combine(BackupRoot, id);
         Directory.CreateDirectory(dir);
 
@@ -213,6 +218,8 @@ public static class BackupManager
     private static RestoreResult Restore(string backupId, IProgress<string>? progress, CancellationToken ct)
     {
         var result = new RestoreResult();
+        if (!IsSafeBackupId(backupId))
+            throw new ArgumentException("备份编号无效", nameof(backupId));
         var dir = Path.Combine(BackupRoot, backupId);
         if (!Directory.Exists(dir)) throw new DirectoryNotFoundException($"备份不存在: {backupId}");
 
@@ -223,14 +230,27 @@ public static class BackupManager
         foreach (var entry in manifest.Items.Where(e => e.BackupPath is not null && e.BackupPath.EndsWith(".reg", StringComparison.OrdinalIgnoreCase)))
         {
             ct.ThrowIfCancellationRequested();
+            if (!IsWithinDirectory(dir, entry.BackupPath!))
+            {
+                result.Failed++;
+                result.Errors.Add($"备份文件路径无效: {entry.OriginalPath}");
+                continue;
+            }
             progress?.Report($"还原注册表: {entry.OriginalPath}");
             if (ImportRegistry(entry)) result.Restored++;
             else { result.Failed++; result.Errors.Add($"注册表还原失败: {entry.OriginalPath}"); }
         }
 
-        foreach (var entry in manifest.Items.Where(e => e.Kind is ResidualKind.Directory or ResidualKind.File or ResidualKind.StartupEntry && e.BackupPath is not null))
+        foreach (var entry in manifest.Items.Where(e => e.BackupPath is not null
+            && (e.Kind is ResidualKind.Directory or ResidualKind.File or ResidualKind.StartupEntry)))
         {
             ct.ThrowIfCancellationRequested();
+            if (!IsWithinDirectory(dir, entry.BackupPath!))
+            {
+                result.Failed++;
+                result.Errors.Add($"备份文件路径无效: {entry.OriginalPath}");
+                continue;
+            }
             progress?.Report($"还原文件: {entry.OriginalPath}");
             try
             {
@@ -264,12 +284,36 @@ public static class BackupManager
 
     public static bool DeleteBackup(string backupId)
     {
+        if (!IsSafeBackupId(backupId)) return false;
         var dir = Path.Combine(BackupRoot, backupId);
         if (!Directory.Exists(dir)) return false;
         try
         {
             Directory.Delete(dir, recursive: true);
             return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool IsSafeBackupId(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id) || id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            return false;
+        var root = Path.GetFullPath(BackupRoot) + Path.DirectorySeparatorChar;
+        var candidate = Path.GetFullPath(Path.Combine(BackupRoot, id));
+        return candidate.StartsWith(root, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(Path.GetFileName(candidate), id, StringComparison.Ordinal);
+    }
+
+    private static bool IsWithinDirectory(string root, string path)
+    {
+        try
+        {
+            var fullRoot = Path.GetFullPath(root) + Path.DirectorySeparatorChar;
+            return Path.GetFullPath(path).StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase);
         }
         catch
         {

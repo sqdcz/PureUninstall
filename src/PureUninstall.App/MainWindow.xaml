@@ -1,73 +1,67 @@
-<Window
-    x:Class="PureUninstall.App.MainWindow"
+<Window x:Class="PureUninstall.App.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="纯净卸载">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-
-        <!-- admin banner -->
-        <Border x:Name="AdminBanner" Grid.Row="0" Background="#FFF3CD" Padding="16,8" Visibility="Collapsed">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+    Style="{StaticResource WindowStyle}" Title="纯净卸载" Width="1180" Height="780" MinWidth="850" MinHeight="550"
+    WindowStartupLocation="CenterScreen" SizeChanged="OnWindowSizeChanged">
+    <Window.Resources>
+        <Style x:Key="MenuItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bg" CornerRadius="5" Height="36" Margin="4,2" Background="Transparent">
+                            <Grid>
+                                <Border x:Name="Mark" Width="3" Height="16" HorizontalAlignment="Left"
+                                        Background="{DynamicResource Accent}" CornerRadius="2" Visibility="Collapsed"/>
+                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="{TemplateBinding Tag}"
+                                           VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                <ContentPresenter Margin="44,0,0,0" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Hover}"/>
+                                <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" x:Name="AdminBanner" Background="#FFF3CD" Padding="16,8" Visibility="Collapsed">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Click="OnRestartAdmin" Margin="8,0,0,0">以管理员身份重启</Button>
                 <TextBlock Text="当前不是管理员模式：清理 Program Files、HKLM、服务、计划任务等系统位置会失败"
-                           VerticalAlignment="Center" Foreground="#664D03" TextWrapping="Wrap" />
-                <Button Grid.Column="1" Click="OnRestartAdmin" Margin="8,0,0,0">以管理员身份重启</Button>
-            </Grid>
+                           VerticalAlignment="Center" Foreground="#664D03" TextWrapping="Wrap"/>
+            </DockPanel>
         </Border>
-
-        <NavigationView x:Name="NavView" Grid.Row="1" PaneTitle="纯净卸载" IsBackButtonVisible="Collapsed"
-                        IsSettingsVisible="False"
-                        SelectionChanged="OnNavSelectionChanged">
-            <NavigationView.MenuItems>
-                <NavigationViewItem Content="软件列表" Tag="apps" IsSelected="True">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE74D;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="批量卸载" Tag="batch">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8C8;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="备份还原" Tag="backups">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE81C;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="安装追踪" Tag="trace">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE9D9;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="持久化检测" Tag="persist">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE72E;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="安装监控" Tag="guard">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE7BA;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="操作日志" Tag="logs">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE7C3;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="设置" Tag="settings">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE713;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-            </NavigationView.MenuItems>
-            <Frame x:Name="ContentFrame" />
-        </NavigationView>
-    </Grid>
+        <StackPanel x:Name="Sidebar" Width="310" ClipToBounds="True">
+            <StackPanel Orientation="Horizontal" Height="44">
+                <Button Background="Transparent" BorderBrush="Transparent" FontFamily="Segoe MDL2 Assets"
+                        Width="48" Height="36" Click="OnTogglePane" ToolTip="展开或收起导航" FontSize="16"
+                        Content="&#xE700;" AutomationProperties.Name="展开或收起导航"/>
+                <TextBlock Text="纯净卸载" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+            <ListBox x:Name="NavView" SelectionChanged="OnNavSelectionChanged"
+                     Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ItemContainerStyle="{StaticResource MenuItemStyle}">
+                <ListBoxItem Content="软件列表" Tag="&#xE74D;"/>
+                <ListBoxItem x:Name="BatchItem" Content="批量卸载" Tag="&#xE8C8;"/>
+                <ListBoxItem Content="备份还原" Tag="&#xE81C;"/>
+                <ListBoxItem Content="安装追踪" Tag="&#xE9D9;"/>
+                <ListBoxItem Content="持久化检测" Tag="&#xE72E;"/>
+                <ListBoxItem Content="安装监控" Tag="&#xE7BA;"/>
+                <ListBoxItem Content="操作日志" Tag="&#xE7C3;"/>
+                <ListBoxItem Content="设置" Tag="&#xE713;"/>
+            </ListBox>
+        </StackPanel>
+        <Border Background="{DynamicResource Surface}" CornerRadius="9,0,0,0"
+                BorderBrush="{DynamicResource Stroke}" BorderThickness="1,1,0,0">
+            <ContentControl x:Name="Host" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+        </Border>
+    </DockPanel>
 </Window>

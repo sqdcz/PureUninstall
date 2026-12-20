@@ -4,9 +4,9 @@
 
 现代化 Windows 深度卸载工具 —— Geek Uninstaller 的重写版。卸载软件后自动清理**文件、注册表、计划任务、服务、启动项、防火墙规则、WMI 事件订阅**七类残留，支持批量卸载、删除前自动备份与一键还原。
 
-- 界面：WinUI 3（Fluent 设计、深浅色主题、Mica 就绪）
-- 架构：C# / .NET 8，`PureUninstall.Core`（纯逻辑库）+ `PureUninstall.App`（WinUI 3 界面）
-- 平台：Windows 10 1809+ / x64，未打包模式自带 Windows App Runtime，**拷贝即用免安装**
+- 界面：WPF（保留 Fluent 风格布局、深浅色主题和左侧导航）
+- 架构：C# / .NET 8，`PureUninstall.Core`（纯逻辑库）+ `PureUninstall.App`（WPF 界面）
+- 平台：Windows 10 1809+ / x64，WPF 轻量版依赖 .NET 8 Desktop Runtime，**拷贝即用免安装**
 - 宣传片：[200 秒 · 1080p](design/promo/STORYBOARD.md)（分镜与制作方式见该文件）
 
 ## 功能
@@ -37,8 +37,6 @@
 | 轻便版 | `PureUninstall-0.2.0-portable-lite.zip`（约 50 MB） | 体积小一半，需先装 [.NET 8 桌面运行时](https://dotnet.microsoft.com/download/dotnet/8.0) |
 | 商店版 | `PureUninstall-0.2.0-x64-store.msix`（约 43 MB） | 微软商店安装包，**已内置运行时**，干净系统可直接启动 |
 
-> ⚠️ v0.1.1 便携版有启动缺陷（发布目录漏拷 `.xbf` / `.pri`，表现为双击无窗口），**请勿使用**，直接用 v0.1.2。
-
 ## 使用
 
 1. 解压便携版 zip（**必须完整解压**，只拷单个 exe 会启动失败）
@@ -54,16 +52,11 @@
 
 ```bash
 # 便携版（自包含，零依赖）
-dotnet publish src/PureUninstall.App/PureUninstall.App.csproj -c Release -r win-x64 --self-contained true -o dist/PureUninstall-portable
+dotnet publish src/PureUninstall.App/PureUninstall.App.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist/PureUninstall-portable-lite
 
 # 商店 MSIX（先把 store/Package.appxmanifest 拷到工程根目录，构建完移回）
 dotnet build src/PureUninstall.App/PureUninstall.App.csproj -c Release -p:StoreBuild=true
 ```
-
-> 便携版曾经踩过的坑：`dotnet publish` 默认不把编译后的 XAML（`.xbf`）和应用 PRI 拷进发布目录，
-> 缺了它们启动即抛 `Cannot locate resource ... themeresources.xaml`、窗口不显示。
-> 工程里的 `CopyXamlResourcesToPublish` 目标已修复，改发布流程后请确认产物含
-> `PureUninstall.pri` 与 7 个 `.xbf`。
 
 冒烟测试（不删任何东西，只枚举和扫描）：
 
@@ -90,7 +83,7 @@ PureUninstall/
 │       ├── ResidualCleaner.cs       # 残留删除（带安全闸）
 │       ├── MatchHelper.cs           # 名称匹配（短名仅精确匹配）
 │       └── Scanners/                # 文件/注册表/计划任务/服务/启动项/防火墙/WMI
-├── src/PureUninstall.App/           # WinUI 3 应用
+├── src/PureUninstall.App/           # WPF 应用
 │   ├── Pages/                       # 列表/卸载向导/批量/备份/设置
 │   ├── ViewModels/                  # AppItemViewModel（图标+副标题）
 │   ├── Helpers/IconExtractor.cs     # EXE 图标提取与缓存
@@ -102,8 +95,8 @@ PureUninstall/
 
 ## 实现要点 / 已知限制
 
-- **自带运行时**：`WindowsAppSDKSelfContained=true` + 自包含 .NET，无需安装任何运行时
-- **单文件不支持**：WinUI 3 未打包应用官方不支持 `PublishSingleFile`（原生引导先于解压，必现 SxS 错误），故发布为文件夹便携版
+- **轻量发布**：WPF 单文件约 1 MB，依赖 Windows 上已有的 .NET 8 Desktop Runtime
+- **可选自包含发布**：WPF 支持单文件自包含发布，但会把 .NET Desktop Runtime 一并打入，体积约 139 MB，推荐使用轻量版
 - 计划任务/服务/防火墙/WMI 删除需要管理员权限
 - UWP 卸载走 `Remove-AppxPackage`（PowerShell）
 - 服务扫描用 WMI `Win32_Service`（避免手写 SCM 缓冲区 marshalling 的兼容性坑）
@@ -118,3 +111,4 @@ PureUninstall/
 ## 许可
 
 MIT
+

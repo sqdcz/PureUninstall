@@ -1,5 +1,5 @@
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Imaging;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using PureUninstall.App.ViewModels;
 using PureUninstall.Core.Models;
 
@@ -39,3 +39,4 @@ public sealed class AppItemViewModel : ObservableObject
         set { _icon = value; OnPropertyChanged(); }
     }
 }
+

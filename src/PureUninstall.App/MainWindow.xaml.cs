@@ -1,97 +1,124 @@
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Navigation;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Microsoft.Win32;
 using PureUninstall.App.Pages;
 using PureUninstall.App.Services;
-using PureUninstall.Core.Models;
 using PureUninstall.Core.Services;
-using Windows.Graphics;
 
 namespace PureUninstall.App;
 
-public sealed partial class MainWindow : Window
+public partial class MainWindow : Window
 {
+    private readonly AppsPage _apps;
+    private bool _collapsed;
+
     public MainWindow()
     {
         InitializeComponent();
-
-        try
-        {
-            AppWindow.Resize(new SizeInt32(1180, 780));
-        }
-        catch
-        {
-            // resize unsupported
-        }
-
         ApplyTheme();
-
-        var isAdmin = AdminHelper.IsAdministrator();
-        AdminBanner.Visibility = isAdmin ? Visibility.Collapsed : Visibility.Visible;
-
+        AdminBanner.Visibility = AdminHelper.IsAdministrator() ? Visibility.Collapsed : Visibility.Visible;
+        _apps = new AppsPage();
         AppState.QueueChanged += UpdateBatchBadge;
+        SystemEvents.UserPreferenceChanged += OnSystemPreferenceChanged;
+        Closed += (_, _) =>
+        {
+            SystemEvents.UserPreferenceChanged -= OnSystemPreferenceChanged;
+            AppState.QueueChanged -= UpdateBatchBadge;
+        };
+        UpdateBatchBadge();
+        NavView.SelectedIndex = 0;
+    }
 
-        ContentFrame.Navigate(typeof(AppsPage));
+    private void OnSystemPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+    {
+        if (AppState.Settings.Theme == "Default")
+            Dispatcher.InvokeAsync(ApplyTheme);
     }
 
     public void ApplyTheme()
     {
-        var theme = AppState.Settings.Theme switch
+        bool dark = AppState.Settings.Theme switch
         {
-            "Light" => ElementTheme.Light,
-            "Dark" => ElementTheme.Dark,
-            _ => ElementTheme.Default,
+            "Light" => false,
+            "Dark" => true,
+            _ => Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                     "AppsUseLightTheme", 1) is 0
         };
-        if (Content is FrameworkElement root)
-            root.RequestedTheme = theme;
+
+        void Brush(string key, string light, string night)
+        {
+            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(dark ? night : light));
+            brush.Freeze();
+            Application.Current.Resources[key] = brush;
+        }
+
+        Brush("Surface", "#FFFFFF", "#202020");
+        Brush("Ink", "#1B1B1B", "#F7F7F7");
+        Brush("Card", "#F6F7FA", "#2B2B2B");
+        Brush("Field", "#FFFFFF", "#333333");
+        Brush("Stroke", "#17000000", "#27FFFFFF");
+        Brush("Hover", "#0C000000", "#18FFFFFF");
+        Brush("Selection", "#E4F2FC", "#23455D");
+        Brush("Accent", "#0067B3", "#65BCF5");
+        Brush("OnAccent", "#FFFFFF", "#10212B");
+        Brush("Shade", "#D9FFFFFF", "#DB202020");
+    }
+
+    private void OnTogglePane(object sender, RoutedEventArgs e)
+    {
+        _collapsed = !_collapsed;
+        UpdatePane();
+    }
+
+    private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e) => UpdatePane();
+
+    private void UpdatePane()
+    {
+        if (Sidebar is null) return;
+        Sidebar.Width = _collapsed || ActualWidth < 990 ? 48 : Math.Clamp(ActualWidth - 858, 132, 320);
     }
 
     private void UpdateBatchBadge()
     {
-        var count = AppState.BatchQueue.Count;
-        foreach (var item in NavView.MenuItems.OfType<NavigationViewItem>())
-        {
-            if (item.Tag as string == "batch")
-                item.InfoBadge = count > 0 ? new InfoBadge { Value = count } : null;
-        }
+        int count = AppState.BatchQueue.Count;
+        BatchItem.Content = count == 0 ? "批量卸载" : $"批量卸载  ({count})";
     }
 
-    private void OnNavSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    private void OnNavSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (args.SelectedItemContainer is not NavigationViewItem item) return;
-
-        var page = (item.Tag as string) switch
+        Host.Content = NavView.SelectedIndex switch
         {
-            "batch" => typeof(BatchPage),
-            "backups" => typeof(BackupsPage),
-            "trace" => typeof(TracePage),
-            "persist" => typeof(PersistencePage),
-            "guard" => typeof(GuardPage),
-            "logs" => typeof(LogsPage),
-            "settings" => typeof(SettingsPage),
-            _ => typeof(AppsPage),
+            1 => new BatchPage(),
+            2 => new BackupsPage(),
+            3 => new TracePage(),
+            4 => new PersistencePage(),
+            5 => new GuardPage(),
+            6 => new LogsPage(),
+            7 => new SettingsPage(),
+            _ => _apps
         };
+    }
 
-        if (ContentFrame.CurrentSourcePageType == page) return;
+    internal void OpenWizard(UninstallRequest request)
+    {
+        Host.Content = new UninstallWizardPage(request);
+    }
 
-        // 页面构造失败时 Frame.Navigate 会返回 false 并静默保留旧页面，
-        // 界面看起来像"点了没反应"，必须记下来才能排查
-        try
-        {
-            bool ok = ContentFrame.Navigate(page);
-            if (!ok)
-                OperationLog.Write(LogCategory.App, "页面导航失败", page.Name, LogResult.Failed,
-                    "Frame.Navigate 返回 false");
-        }
-        catch (Exception ex)
-        {
-            OperationLog.Write(LogCategory.App, "页面导航异常", page.Name, LogResult.Failed, ex.ToString());
-        }
+    internal void FinishWizard(UninstallWizardPage wizard)
+    {
+        if (!ReferenceEquals(Host.Content, wizard)) return;
+        Host.Content = _apps;
+    }
+
+    internal void SetOperationActive(bool active)
+    {
+        NavView.IsEnabled = !active;
+        AdminBanner.IsEnabled = !active;
     }
 
     private void OnRestartAdmin(object sender, RoutedEventArgs e)
     {
-        if (AdminHelper.RestartAsAdmin())
-            Application.Current.Exit();
+        if (AdminHelper.RestartAsAdmin()) Application.Current.Shutdown();
     }
 }

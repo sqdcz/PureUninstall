@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   纯净卸载 MSIX 打包清单（微软商店版）
   ⚠️ Publisher 当前是占位符。正式提交前必须替换为 Partner Center 预留应用名后
@@ -6,7 +6,7 @@
   否则商店会拒绝（标识不匹配）。替换后需用匹配该 CN 的证书签名。
 -->
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3" xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap uap3 uap10 rescap">
-  <Identity Name="31096ADE.453098C59DDDA" Publisher="CN=EDFD9F3C-211F-42CA-B6B9-3A9E55BEEEBC" Version="0.2.0.0" ProcessorArchitecture="x64" />
+  <Identity Name="31096ADE.453098C59DDDA" Publisher="CN=EDFD9F3C-211F-42CA-B6B9-3A9E55BEEEBC" Version="0.3.0.0" ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>纯净卸载</DisplayName>
     <PublisherDisplayName>衰气的船只</PublisherDisplayName>
@@ -15,10 +15,6 @@
   </Properties>
   <Dependencies>
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19045.0" />
-    <!-- WinAppSDK 走框架包：MinVersion 取 1.8 的早期版本，避免因审核机框架包偏旧而装不上
-         （0x80073CF3）。没装的话商店安装流程会自动拉取。 -->
-    <PackageDependency Name="Microsoft.WindowsAppRuntime.1.8" MinVersion="8000.879.2017.0"
-                       Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" />
   </Dependencies>
   <Resources>
     <Resource Language="zh-CN" />

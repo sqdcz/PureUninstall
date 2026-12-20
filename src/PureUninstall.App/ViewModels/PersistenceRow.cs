@@ -1,5 +1,5 @@
-using Windows.UI;
-using Microsoft.UI.Xaml.Media;
+
+using System.Windows.Media;
 using PureUninstall.Core.Models;
 
 namespace PureUninstall.App.ViewModels;
@@ -39,3 +39,4 @@ public sealed class PersistenceRow
         _ => new SolidColorBrush(Color.FromArgb(255, 0x44, 0x4A, 0x55)),
     };
 }
+
