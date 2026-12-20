@@ -92,8 +92,8 @@
 
             <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center"
                         Visibility="Collapsed">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9D9;" FontSize="36" Opacity="0.25" />
-                <TextBlock Margin="0,10,0,0" Text="这段时间还没有操作记录" Opacity="0.6" />
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9D9;" HorizontalAlignment="Center" FontSize="36" Opacity="0.25" />
+                <TextBlock Margin="0,10,0,0" Text="这段时间还没有操作记录" TextAlignment="Center" Opacity="0.6" />
             </StackPanel>
         </Grid>
 

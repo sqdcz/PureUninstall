@@ -39,13 +39,28 @@
 
         <!-- list + loading overlay -->
         <Grid Grid.Row="1">
-            <ListBox x:Name="AppsList" SelectionMode="Extended" SelectionChanged="OnSelectionChanged"
+            <ListView x:Name="AppsList" SelectionMode="Extended" SelectionChanged="OnSelectionChanged"
                       MouseDoubleClick="OnOpenWizard">
-                <ListBox.ItemTemplate>
+                <ListView.ItemTemplate>
                     <DataTemplate>
                         <Grid Margin="6,10">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <Image Width="34" Height="34" Source="{Binding IconImage}" />
+                            <Grid Width="34" Height="34">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;" FontSize="25"
+                                           Opacity="0.45" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IconImage}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Image Source="{Binding IconImage}" />
+                            </Grid>
                             <StackPanel Grid.Column="1" Margin="14,0,14,0" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Text="{Binding Subtitle}" FontSize="12" Opacity="0.65" TextTrimming="CharacterEllipsis" />
@@ -56,8 +71,22 @@
                             </StackPanel>
                         </Grid>
                     </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.65"
+                       Text="没有匹配的软件，请尝试更换关键词或筛选条件">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ElementName=AppsList, Path=HasItems}" Value="False">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
 
             <Grid x:Name="LoadingOverlay" Background="{DynamicResource Shade}" Visibility="Collapsed">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -88,4 +117,3 @@
         </Grid>
     </Grid>
 </UserControl>
-

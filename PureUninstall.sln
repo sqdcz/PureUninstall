@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PureUninstall.Smoke", "test
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PureUninstall.App", "src\PureUninstall.App\PureUninstall.App.csproj", "{3A32144E-8738-45F1-8AB3-B4E0C2F7E430}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PureUninstall.Regression", "test\PureUninstall.Regression\PureUninstall.Regression.csproj", "{F649BD94-7CAB-471A-B3C9-0FFAF41413CF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -34,10 +36,15 @@ Global
 		{3A32144E-8738-45F1-8AB3-B4E0C2F7E430}.Debug|Any CPU.Build.0 = Debug|x64
 		{3A32144E-8738-45F1-8AB3-B4E0C2F7E430}.Release|Any CPU.ActiveCfg = Release|x64
 		{3A32144E-8738-45F1-8AB3-B4E0C2F7E430}.Release|Any CPU.Build.0 = Release|x64
+		{F649BD94-7CAB-471A-B3C9-0FFAF41413CF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F649BD94-7CAB-471A-B3C9-0FFAF41413CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F649BD94-7CAB-471A-B3C9-0FFAF41413CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F649BD94-7CAB-471A-B3C9-0FFAF41413CF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{123A90DB-6E8E-46C9-A2F8-A51268250CBE} = {98DB7C42-7B88-4963-9CBD-8482D39E121A}
 		{CF5407FF-F85A-45D3-8FA5-D44ABAB124EA} = {9EB53D89-3DC2-4016-8227-4FE3BDF5AA47}
 		{3A32144E-8738-45F1-8AB3-B4E0C2F7E430} = {98DB7C42-7B88-4963-9CBD-8482D39E121A}
+		{F649BD94-7CAB-471A-B3C9-0FFAF41413CF} = {9EB53D89-3DC2-4016-8227-4FE3BDF5AA47}
 	EndGlobalSection
 EndGlobal

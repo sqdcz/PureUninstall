@@ -83,9 +83,9 @@
             </ListView>
 
             <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7BA;" FontSize="36" Opacity="0.25" />
-                <TextBlock Margin="0,10,0,0" Text="还没有捕获到新项目" Opacity="0.6" />
-                <TextBlock Margin="0,10,0,0" FontSize="12" Opacity="0.45" TextAlignment="Center" MaxWidth="460"
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7BA;" HorizontalAlignment="Center" FontSize="36" Opacity="0.25" />
+                <TextBlock Margin="0,10,0,0" Text="还没有捕获到新项目" TextAlignment="Center" Opacity="0.6" />
+                <TextBlock Margin="0,10,0,0" FontSize="12" Opacity="0.45" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="460"
                            Text="打开监控后去装一个软件试试。如果它往系统里加了启动项或服务，这里会立刻出现。" />
             </StackPanel>
         </Grid>

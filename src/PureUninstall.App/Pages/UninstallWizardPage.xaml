@@ -37,8 +37,7 @@
                     <Button Margin="8,0,0,0" Content="全选" Click="OnSelectAllClick" FontSize="12" />
                     <Button Margin="8,0,0,0" Content="全不选" Click="OnSelectNoneClick" FontSize="12" />
                 </StackPanel>
-                <ListView Grid.Row="1" x:Name="ResidualList" Margin="0,10,0,0"
-                          ItemsSource="{Binding Residuals, Mode=OneWay}">
+                <ListView Grid.Row="1" x:Name="ResidualList" Margin="0,10,0,0">
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="4,6">
@@ -51,6 +50,7 @@
                                     <TextBlock Text="{Binding Path}" ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis" />
                                     <TextBlock FontSize="12" Opacity="0.6" TextTrimming="CharacterEllipsis">
                                         <Run Text="{Binding KindText, Mode=OneWay}" />
+                                        <Run Text="{Binding AdminHint, Mode=OneWay}" />
                                         <Run Text=" · " />
                                         <Run Text="{Binding Detail, Mode=OneWay}" />
                                         <Run Text=" · " />
@@ -64,6 +64,7 @@
                 <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,14,0,0">
                     <Button x:Name="CleanButton" Content="开始清理" Style="{StaticResource AccentButtonStyle}" Click="OnCleanClick" />
                     <Button Margin="8,0,0,0" Content="跳过清理" Click="OnSkipClick" />
+                    <TextBlock x:Name="BackupHint" Margin="12,0,0,0" FontSize="12" VerticalAlignment="Center" Opacity="0.7"/>
                 </StackPanel>
             </Grid>
 
@@ -76,7 +77,7 @@
 
             <!-- state 4: done -->
             <StackPanel x:Name="DonePanel" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" FontSize="40" Foreground="#0F766E" />
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" HorizontalAlignment="Center" FontSize="40" Foreground="#0F766E" />
                 <TextBlock Margin="0,12,0,0" x:Name="DoneSummary" FontSize="16" TextWrapping="Wrap" HorizontalAlignment="Center" />
                 <TextBlock Margin="0,12,0,0" x:Name="DoneBackup" Opacity="0.7" TextWrapping="Wrap" HorizontalAlignment="Center" MaxWidth="560" />
                 <StackPanel Margin="0,12,0,0" Orientation="Horizontal" HorizontalAlignment="Center">

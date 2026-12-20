@@ -31,7 +31,7 @@
             </Setter>
         </Style>
     </Window.Resources>
-    <DockPanel>
+    <DockPanel Background="{DynamicResource Surface}">
         <Border DockPanel.Dock="Top" x:Name="AdminBanner" Background="#FFF3CD" Padding="16,8" Visibility="Collapsed">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Click="OnRestartAdmin" Margin="8,0,0,0">以管理员身份重启</Button>

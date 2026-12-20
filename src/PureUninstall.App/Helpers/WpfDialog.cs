@@ -14,7 +14,6 @@ internal sealed class WpfContentDialog
     public string? PrimaryButtonText { get; set; }
     public string? CloseButtonText { get; set; }
     public WpfDialogButton DefaultButton { get; set; } = WpfDialogButton.Close;
-    public object? XamlRoot { get; set; }
 
     public Task<WpfDialogResult> ShowAsync()
     {

@@ -100,8 +100,18 @@ public partial class MainWindow : Window
         };
     }
 
-    internal void OpenWizard(UninstallRequest request)
+    internal async void OpenWizard(UninstallRequest request)
     {
+        if (!request.ForceMode)
+        {
+            var confirm = new Helpers.WpfContentDialog
+            {
+                Title = "确认卸载",
+                Content = $"即将卸载「{request.App.DisplayName}」。卸载完成后，可逐项选择需要清理的残留。",
+                PrimaryButtonText = "卸载"
+            };
+            if (await confirm.ShowAsync() != Helpers.WpfDialogResult.Primary) return;
+        }
         Host.Content = new UninstallWizardPage(request);
     }
 

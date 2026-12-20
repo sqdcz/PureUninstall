@@ -7,12 +7,6 @@ namespace PureUninstall.App;
 
 public partial class App : Application
 {
-    public static new Window? MainWindow
-    {
-        get => Current.MainWindow;
-        private set => Current.MainWindow = value;
-    }
-
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);

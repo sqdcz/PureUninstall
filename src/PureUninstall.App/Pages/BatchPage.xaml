@@ -50,14 +50,16 @@
             </Grid>
 
             <!-- options + results -->
-            <StackPanel x:Name="BatchOptionsPanel" Grid.Column="1" Margin="16,0,0,0">
-                <TextBlock Text="选项" FontWeight="SemiBold" />
-                <CheckBox Margin="0,8,0,0" x:Name="QuietBox" Content="安静卸载（无人值守）" Click="OnOptionChanged" />
-                <CheckBox Margin="0,8,0,0" x:Name="AggressiveBox" Content="深度扫描（更慢更全）" Click="OnOptionChanged" />
-                <CheckBox Margin="0,8,0,0" x:Name="BackupBox" Content="删除前自动备份" Click="OnOptionChanged" />
-                <CheckBox Margin="0,8,0,0" x:Name="ForceModeBox" Content="强制删除模式（跳过卸载程序）" />
-                <TextBlock Text="执行结果" FontWeight="SemiBold" Margin="0,18,0,0" />
-                <ListView Margin="0,8,0,0" x:Name="ResultsList" MaxHeight="280" ItemsSource="{Binding Results, Mode=OneWay}">
+            <DockPanel Grid.Column="1" Margin="16,0,0,0">
+                <StackPanel DockPanel.Dock="Top" x:Name="BatchOptionsPanel">
+                    <TextBlock Text="选项" FontWeight="SemiBold" />
+                    <CheckBox Margin="0,8,0,0" x:Name="QuietBox" Content="安静卸载（无人值守）" Click="OnOptionChanged" />
+                    <CheckBox Margin="0,8,0,0" x:Name="AggressiveBox" Content="深度扫描（更慢更全）" Click="OnOptionChanged" />
+                    <CheckBox Margin="0,8,0,0" x:Name="BackupBox" Content="删除前自动备份" Click="OnOptionChanged" />
+                    <CheckBox Margin="0,8,0,0" x:Name="ForceModeBox" Content="强制删除模式（跳过卸载程序）" />
+                    <TextBlock Text="执行结果" FontWeight="SemiBold" Margin="0,18,0,0" />
+                </StackPanel>
+                <ListView Margin="0,8,0,0" x:Name="ResultsList" ItemsSource="{Binding Results, Mode=OneWay}">
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="4,6">
@@ -67,14 +69,14 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="{Binding App.DisplayName}" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding Note}" FontSize="12" Opacity="0.6" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock ToolTip="{Binding Note}" Text="{Binding Note}" FontSize="12" Opacity="0.6" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
-                                <TextBlock Grid.Column="1" Text="{Binding StatusText}" Opacity="0.75" FontSize="12" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" MaxWidth="130" TextTrimming="CharacterEllipsis" Text="{Binding StatusText}" Opacity="0.75" FontSize="12" VerticalAlignment="Center" />
                             </Grid>
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>
-            </StackPanel>
+            </DockPanel>
         </Grid>
 
         <!-- progress + run -->

@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  纯净卸载 MSIX 打包清单（微软商店版）
-  ⚠️ Publisher 当前是占位符。正式提交前必须替换为 Partner Center 预留应用名后
-  给出的 Publisher CN（形如 CN=3C8B9F2A-1234-4E5F-9ABC-0123456789AB），
-  否则商店会拒绝（标识不匹配）。替换后需用匹配该 CN 的证书签名。
--->
+<!-- 提交前核对 Partner Center 中的应用标识和版本。 -->
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3" xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap uap3 uap10 rescap">
-  <Identity Name="31096ADE.453098C59DDDA" Publisher="CN=EDFD9F3C-211F-42CA-B6B9-3A9E55BEEEBC" Version="0.3.0.0" ProcessorArchitecture="x64" />
+  <Identity Name="31096ADE.453098C59DDDA" Publisher="CN=EDFD9F3C-211F-42CA-B6B9-3A9E55BEEEBC" Version="0.3.1.0" ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>纯净卸载</DisplayName>
     <PublisherDisplayName>衰气的船只</PublisherDisplayName>

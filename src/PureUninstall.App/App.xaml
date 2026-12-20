@@ -143,6 +143,30 @@
             <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
             <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
         </Style>
+        <Style TargetType="ListViewItem">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListViewItem">
+                        <Border x:Name="Cell" Padding="10,0" CornerRadius="5" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Stretch" ContentSource="Content"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Cell" Property="Background" Value="{DynamicResource Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Cell" Property="Background" Value="{DynamicResource Selection}"/>
+                                <Setter TargetName="Cell" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Cell" Property="BorderThickness" Value="3,0,0,0"/>
+                                <Setter TargetName="Cell" Property="Padding" Value="7,0,10,0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style TargetType="ProgressBar" x:Key="Ring">
             <Setter Property="Template">
                 <Setter.Value>
@@ -173,4 +197,3 @@
         </Style>
     </Application.Resources>
 </Application>
-

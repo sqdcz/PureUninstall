@@ -47,5 +47,7 @@ public sealed class ResidualItem
         _ => Kind.ToString()
     };
 
+    public string AdminHint => RequiresAdmin ? "（需要管理员）" : "";
+
     public string SizeText => SizeBytes > 0 ? AppEntry.FormatBytes(SizeBytes) : "";
 }

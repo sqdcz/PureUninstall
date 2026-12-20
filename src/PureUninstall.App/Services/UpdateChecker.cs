@@ -28,7 +28,9 @@ public static class UpdateChecker
 
             var current = typeof(AppState).Assembly.GetName().Version ?? new Version(0, 1, 0);
             var clean = tagText.TrimStart('v', 'V').Split('-')[0];
-            if (Version.TryParse(clean, out var latest) && latest > current)
+            if (!Version.TryParse(clean, out var latest))
+                return (false, $"无法识别版本号 {tagText}");
+            if (latest > current)
                 return (true, $"发现新版本 {tagText}（当前 {CurrentVersion}）");
 
             return (true, $"已是最新版本（{tagText}，当前 {CurrentVersion}）");

@@ -41,10 +41,6 @@ public static class BatchUninstaller
             {
                 result.Note = "强制删除模式（跳过卸载程序）";
             }
-            else if (app.Kind == AppKind.Uwp)
-            {
-                result.Outcome = await UwpApps.RemoveAsync(app, ct);
-            }
             else
             {
                 result.Outcome = await Uninstaller.RunAsync(
@@ -52,21 +48,32 @@ public static class BatchUninstaller
                     log: m => progress?.Report(new BatchProgress(done, apps.Count, app.DisplayName, m)));
             }
 
-            // 2. scan residuals (also runs when uninstall failed, so the user can force-clean)
+            ct.ThrowIfCancellationRequested();
+            if (result.Outcome is { Success: false } failed)
+            {
+                result.Note = (failed.Error ?? $"退出码 {failed.ExitCode}") + "，已跳过残留清理";
+                results.Add(result);
+                progress?.Report(new BatchProgress(done, apps.Count, app.DisplayName, result.Note));
+                continue;
+            }
+
+            // Force mode is the only path that skips a successful uninstall.
+
             progress?.Report(new BatchProgress(done, apps.Count, app.DisplayName, "扫描残留…"));
             var residuals = await ResidualScanner.ScanAsync(app, options.AggressiveScan, null, ct);
             result.Residuals.AddRange(residuals);
 
             // 3. backup what we are about to delete
             var deletable = residuals.Where(r => r.Selected).ToList();
-            if (options.BackupBeforeDelete && deletable.Count > 0)
+            if (options.DeleteResiduals && options.BackupBeforeDelete && deletable.Count > 0)
             {
                 progress?.Report(new BatchProgress(done, apps.Count, app.DisplayName, "备份残留…"));
                 try
                 {
-                    var manifest = await BackupManager.CreateAsync(app, residuals, null, ct);
+                    var manifest = await BackupManager.CreateForCleanupAsync(app, deletable, null, ct);
                     result.BackupId = manifest.Id;
                 }
+                catch (OperationCanceledException) { throw; }
                 catch (Exception ex)
                 {
                     result.Note = $"备份失败（{ex.Message}），已跳过残留删除";
@@ -78,7 +85,7 @@ public static class BatchUninstaller
             if (options.DeleteResiduals && deletable.Count > 0)
             {
                 progress?.Report(new BatchProgress(done, apps.Count, app.DisplayName, "清理残留…"));
-                var clean = await ResidualCleaner.DeleteAsync(residuals, null, ct);
+                var clean = await ResidualCleaner.DeleteAsync(deletable, null, ct);
                 result.RemovedCount = clean.Removed;
                 if (clean.Failed > 0)
                     result.Note = $"{clean.Failed} 项清理失败（可能被占用或需要管理员）";

@@ -3,7 +3,7 @@ using PureUninstall.Core.Services.Guard;
 
 namespace PureUninstall.App.Services;
 
-/// <summary>Shared app-wide state (batch queue, settings, pending uninstall target).</summary>
+/// <summary>Shared app-wide state (batch queue, settings).</summary>
 public static class AppState
 {
     public static AppSettings Settings { get; set; } = SettingsService.Load();
@@ -12,8 +12,6 @@ public static class AppState
     public static InstallGuard Guard { get; } = new();
 
     public static List<AppEntry> BatchQueue { get; } = new();
-
-    public static UninstallRequest? PendingUninstall { get; set; }
 
     /// <summary>Raised when the batch queue changes so nav badges can update.</summary>
     public static event Action? QueueChanged;

@@ -71,10 +71,27 @@ public static class Uninstaller
         CancellationToken ct,
         Action<string>? log = null)
     {
-        var command = quiet
-            ? (string.IsNullOrWhiteSpace(app.QuietUninstallString) ? app.UninstallString : app.QuietUninstallString)
-            : app.UninstallString;
+        ct.ThrowIfCancellationRequested();
+        if (app.Kind == AppKind.Uwp)
+            return await UwpApps.RemoveAsync(app, ct);
 
+        bool useQuiet = quiet && !string.IsNullOrWhiteSpace(app.QuietUninstallString);
+        var command = useQuiet ? app.QuietUninstallString : app.UninstallString;
+        var result = await RunCommandAsync(command, quiet, timeout, ct, log);
+        // Never run a second uninstaller after one has actually started.
+        if (!result.Started && useQuiet && !string.IsNullOrWhiteSpace(app.UninstallString)
+            && !string.Equals(command, app.UninstallString, StringComparison.Ordinal))
+        {
+            ct.ThrowIfCancellationRequested();
+            log?.Invoke("安静卸载无法启动，尝试常规卸载…");
+            result = await RunCommandAsync(app.UninstallString, false, timeout, ct, log);
+        }
+        return result;
+    }
+
+    private static async Task<UninstallOutcome> RunCommandAsync(
+        string? command, bool quiet, TimeSpan timeout, CancellationToken ct, Action<string>? log)
+    {
         if (string.IsNullOrWhiteSpace(command))
             return new UninstallOutcome
             {
@@ -155,7 +172,7 @@ public static class Uninstaller
             TreeExited = treeDone,
             ExitCode = exitCode,
             Duration = sw.Elapsed,
-            Error = treeDone ? null : "卸载超时（已强制结束）",
+            Error = !treeDone ? "卸载超时" : exitCode == 0 ? null : $"卸载程序退出码 {exitCode}",
         };
     }
 }

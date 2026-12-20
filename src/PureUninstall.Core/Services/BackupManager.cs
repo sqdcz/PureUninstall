@@ -30,6 +30,18 @@ public static class BackupManager
         CancellationToken ct = default)
         => Task.Run(() => Create(app, items, progress, ct), ct);
 
+    /// <summary>Abort cleanup on a partial file or registry snapshot. Other types are inventory only.</summary>
+    public static async Task<BackupManifest> CreateForCleanupAsync(
+        AppEntry app, IReadOnlyList<ResidualItem> items,
+        IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        var manifest = await CreateAsync(app, items, progress, ct).ConfigureAwait(false);
+        var failed = manifest.Items.Where(i => i.BackupFailed).ToList();
+        if (failed.Count > 0)
+            throw new IOException($"{failed.Count} 项备份失败，已停止清理。{failed[0].OriginalPath}：{failed[0].Error}");
+        return manifest;
+    }
+
     private static BackupManifest Create(
         AppEntry app,
         IReadOnlyList<ResidualItem> items,
@@ -38,12 +50,7 @@ public static class BackupManager
     {
         var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
         var safeName = MakeFileSystemSafe(app.DisplayName);
-        var id = $"{stamp}_{safeName}";
-        // A second uninstall of the same app within one second must never
-        // overwrite an earlier backup.
-        var suffix = 1;
-        while (Directory.Exists(Path.Combine(BackupRoot, id)))
-            id = $"{stamp}_{safeName}_{suffix++}";
+        var id = $"{stamp}_{safeName}_{Guid.NewGuid():N}";
         var dir = Path.Combine(BackupRoot, id);
         Directory.CreateDirectory(dir);
 
@@ -81,7 +88,7 @@ public static class BackupManager
                         if (Directory.Exists(item.Path))
                         {
                             var dest = Path.Combine(dir, "files", done.ToString());
-                            CopyDirectory(item.Path, dest);
+                            CopyDirectory(item.Path, dest, ct);
                             info.BackupPath = dest;
                             manifest.TotalBytes += MeasureDir(dest);
                         }
@@ -108,11 +115,18 @@ public static class BackupManager
                             manifest.TotalBytes += new FileInfo(regFile).Length;
                         break;
 
-                    // scheduled tasks / services / firewall / wmi: recorded in manifest only
+                    // Scheduled tasks, services, firewall rules and WMI are inventory only.
+                    default:
+                        manifest.Items.Add(info);
+                        continue;
                 }
+                if (info.BackupPath is null)
+                    throw new IOException("无法读取源文件或导出注册表");
             }
+            catch (OperationCanceledException) { throw; }
             catch (Exception ex)
             {
+                info.BackupPath = null;
                 info.BackupFailed = true;
                 info.Error = ex.Message;
             }
@@ -202,7 +216,7 @@ public static class BackupManager
                 var manifestFile = Path.Combine(dir, "manifest.json");
                 if (!File.Exists(manifestFile)) continue;
                 var manifest = JsonSerializer.Deserialize<BackupManifest>(File.ReadAllText(manifestFile));
-                if (manifest is not null) list.Add(manifest);
+                if (manifest?.Items is not null && manifest.Id == Path.GetFileName(dir)) list.Add(manifest);
             }
             catch
             {
@@ -227,7 +241,9 @@ public static class BackupManager
             ?? throw new InvalidDataException("manifest.json 损坏");
 
         // registry first (recreate parent keys), then files
-        foreach (var entry in manifest.Items.Where(e => e.BackupPath is not null && e.BackupPath.EndsWith(".reg", StringComparison.OrdinalIgnoreCase)))
+        foreach (var entry in manifest.Items.Where(e => !e.BackupFailed
+            && (e.Kind is ResidualKind.RegistryKey or ResidualKind.RegistryValue)
+            && e.BackupPath is not null && e.BackupPath.EndsWith(".reg", StringComparison.OrdinalIgnoreCase)))
         {
             ct.ThrowIfCancellationRequested();
             if (!IsWithinDirectory(dir, entry.BackupPath!))
@@ -241,7 +257,7 @@ public static class BackupManager
             else { result.Failed++; result.Errors.Add($"注册表还原失败: {entry.OriginalPath}"); }
         }
 
-        foreach (var entry in manifest.Items.Where(e => e.BackupPath is not null
+        foreach (var entry in manifest.Items.Where(e => !e.BackupFailed && e.BackupPath is not null
             && (e.Kind is ResidualKind.Directory or ResidualKind.File or ResidualKind.StartupEntry)))
         {
             ct.ThrowIfCancellationRequested();
@@ -256,7 +272,7 @@ public static class BackupManager
             {
                 if (entry.Kind == ResidualKind.Directory && Directory.Exists(entry.BackupPath))
                 {
-                    CopyDirectory(entry.BackupPath, entry.OriginalPath);
+                    CopyDirectory(entry.BackupPath, entry.OriginalPath, ct);
                     result.Restored++;
                 }
                 else if ((entry.Kind is ResidualKind.File or ResidualKind.StartupEntry) && File.Exists(entry.BackupPath))
@@ -272,6 +288,7 @@ public static class BackupManager
                     result.Errors.Add($"备份数据缺失: {entry.OriginalPath}");
                 }
             }
+            catch (OperationCanceledException) { throw; }
             catch (Exception ex)
             {
                 result.Failed++;
@@ -312,7 +329,7 @@ public static class BackupManager
     {
         try
         {
-            var fullRoot = Path.GetFullPath(root) + Path.DirectorySeparatorChar;
+            var fullRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             return Path.GetFullPath(path).StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase);
         }
         catch
@@ -336,19 +353,27 @@ public static class BackupManager
         return safe.Length == 0 ? "app" : safe[..Math.Min(safe.Length, 60)];
     }
 
-    private static void CopyDirectory(string source, string dest)
+    private static void CopyDirectory(string source, string dest, CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         var dir = new DirectoryInfo(source);
-        if (!dir.Exists) return;
+        if (!dir.Exists) throw new DirectoryNotFoundException(source);
+        if (IsWithinDirectory(source, dest) || IsWithinDirectory(dest, source)
+            || string.Equals(dir.FullName, Path.GetFullPath(dest), StringComparison.OrdinalIgnoreCase))
+            throw new IOException("备份和源目录不能重叠");
+        if (dir.Attributes.HasFlag(FileAttributes.ReparsePoint))
+            throw new IOException($"无法完整复制目录链接 {source}");
+
         Directory.CreateDirectory(dest);
         foreach (var file in dir.EnumerateFiles())
         {
-            try { file.CopyTo(Path.Combine(dest, file.Name), overwrite: true); } catch { /* skip locked */ }
+            ct.ThrowIfCancellationRequested();
+            if (file.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                throw new IOException($"无法完整复制文件链接 {file.FullName}");
+            file.CopyTo(Path.Combine(dest, file.Name), overwrite: true);
         }
         foreach (var sub in dir.EnumerateDirectories())
-        {
-            try { CopyDirectory(sub.FullName, Path.Combine(dest, sub.Name)); } catch { /* skip */ }
-        }
+            CopyDirectory(sub.FullName, Path.Combine(dest, sub.Name), ct);
     }
 
     private static long MeasureDir(string dir)

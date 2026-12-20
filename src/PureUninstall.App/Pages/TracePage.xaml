@@ -19,7 +19,7 @@
             <StackPanel>
                 <TextBlock Text="安装追踪" FontSize="22" FontWeight="SemiBold" />
                 <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,6,20,0"
-                           Text="装软件之前拍一份系统快照，装完再拍一次；两次的差集就是它到底往系统里塞了什么。卸载时连这些一起清掉，适合没有卸载程序、或卸载程序不干活的软件。" />
+                           Text="装软件之前拍一份系统快照，装完再拍一次；列表会包含这段时间内其他程序的改动。请核对路径，手动选中需要清理的项目。" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
                 <Button x:Name="StartButton" Click="OnStartClick" Style="{StaticResource AccentButtonStyle}"
@@ -57,7 +57,7 @@
         <!-- 主体：左边历史，右边结果 -->
         <Grid Margin="0,14,0,0" Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="330" />
+                <ColumnDefinition Width="265" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
@@ -104,19 +104,18 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <Grid>
-                    <TextBlock x:Name="DetailTitle" FontWeight="SemiBold" VerticalAlignment="Center"
+                <StackPanel>
+                    <TextBlock x:Name="DetailTitle" FontWeight="SemiBold"
                                Text="选择一个追踪记录查看结果" TextTrimming="CharacterEllipsis" />
-                    <TextBlock x:Name="DetailSummary" HorizontalAlignment="Right" VerticalAlignment="Center"
-                               FontSize="12" Opacity="0.65" />
-                </Grid>
+                    <TextBlock x:Name="DetailSummary" TextWrapping="Wrap" FontSize="12" Opacity="0.65" />
+                </StackPanel>
 
                 <!-- 空状态 -->
                 <StackPanel x:Name="EmptyState" Grid.Row="1" VerticalAlignment="Center"
                             HorizontalAlignment="Center">
-                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9D9;" FontSize="36" Opacity="0.25" />
-                    <TextBlock Margin="0,10,0,0" Text="还没有追踪记录" Opacity="0.6" />
-                    <TextBlock Margin="0,10,0,0" FontSize="12" Opacity="0.45" TextAlignment="Center" MaxWidth="420"
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9D9;" HorizontalAlignment="Center" FontSize="36" Opacity="0.25" />
+                    <TextBlock Margin="0,10,0,0" Text="还没有追踪记录" TextAlignment="Center" Opacity="0.6" />
+                    <TextBlock Margin="0,10,0,0" FontSize="12" Opacity="0.45" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="420"
                                Text="点右上角「开始追踪」，装完软件回来结束追踪，就能看到它动了哪些地方。" />
                 </StackPanel>
 
@@ -145,15 +144,17 @@
                     </ListView.ItemTemplate>
                 </ListView>
 
-                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
-                    <Button x:Name="CleanButton" Content="删除选中项" IsEnabled="False"
-                            Click="OnCleanClick" />
-                    <Button Margin="8,0,0,0" x:Name="ExportButton" Content="导出清单" IsEnabled="False"
-                            Click="OnExportClick" />
-                    <Button Margin="8,0,0,0" x:Name="DeleteTraceButton" Content="删除这条记录" IsEnabled="False"
-                            Click="OnDeleteTraceClick" />
-                    <TextBlock x:Name="StatusText" VerticalAlignment="Center" FontSize="12"
-                               Opacity="0.6" Margin="16,0,0,0" />
+                <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="CleanButton" Content="删除选中项" IsEnabled="False"
+                                Click="OnCleanClick" />
+                        <Button Margin="8,0,0,0" x:Name="ExportButton" Content="导出清单" IsEnabled="False"
+                                Click="OnExportClick" />
+                        <Button Margin="8,0,0,0" x:Name="DeleteTraceButton" Content="删除这条记录" IsEnabled="False"
+                                Click="OnDeleteTraceClick" />
+                    </StackPanel>
+                    <TextBlock TextWrapping="Wrap" x:Name="StatusText" VerticalAlignment="Center" FontSize="12"
+                               Opacity="0.6" Margin="0,8,0,0" />
                 </StackPanel>
             </Grid>
         </Grid>
