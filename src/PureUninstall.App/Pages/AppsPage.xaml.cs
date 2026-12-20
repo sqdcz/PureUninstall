@@ -126,7 +126,7 @@ public sealed partial class AppsPage : UserControl
 
                 if (png is null) return;
 
-                Dispatcher.BeginInvoke(() =>
+                _ = Dispatcher.BeginInvoke(() =>
 
                 {
 
@@ -368,4 +368,5 @@ public sealed partial class AppsPage : UserControl
     }
 
 }
+
 
